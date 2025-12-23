@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>年终疯狂绩 - 积分兑换系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #FF6B6B;
+            --secondary-color: #4ECDC4;
+            --accent-color: #FFD166;
+            --dark-color: #2D3047;
+            --light-color: #F7FFF7;
+            --gradient: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(45deg, #f9f7ff 0%, #eef4ff 100%);
+            color: #333;
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+        
+        .header {
+            background: var(--gradient);
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="white" opacity="0.1" width="100" height="100"/><path d="M0,0 L100,100" stroke="white" stroke-width="2" opacity="0.1"/><path d="M100,0 L0,100" stroke="white" stroke-width="2" opacity="0.1"/></svg>');
+            background-size: 100px;
+        }
+        
+        .title {
+            font-size: 3.5rem;
+            color: white;
+            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+            position: relative;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: white;
+            opacity: 0.9;
+            position: relative;
+            font-weight: 300;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: white;
+            color: var(--dark-color);
+        }
+        
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .tab:hover:not(.active) {
+            background: #f0f0f0;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 查询页面样式 */
+        .search-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+        
+        .search-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .search-input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        
+        .search-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .search-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+        
+        .result-card {
+            background: linear-gradient(to right, #f8f9ff, #f0f7ff);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid var(--primary-color);
+            display: none;
+        }
+        
+        .result-card.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .score-display {
+            font-size: 4rem;
+            color: var(--primary-color);
+            font-weight: 800;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score-label {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        /* 兑换页面样式 */
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .category {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border-top: 5px solid;
+        }
+        
+        .category:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .category-header {
+            padding: 20px;
+            color: white;
+            text-align: center;
+        }
+        
+        .category-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .category-range {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .category-content {
+            padding: 20px;
+        }
+        
+        .product-list {
+            list-style: none;
+        }
+        
+        .product-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .product-item:last-child {
+            border-bottom: none;
+        }
+        
+        .product-info {
+            flex: 1;
+        }
+        
+        .product-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .product-details {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: #777;
+        }
+        
+        .product-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .product-points {
+            background: var(--accent-color);
+            color: #333;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .product-quantity {
+            background: #f0f0f0;
+            color: #333;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .exchange-btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .exchange-btn:hover:not(:disabled) {
+            background: #3db9b0;
+            transform: translateY(-2px);
+        }
+        
+        .exchange-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* 购物车样式 */
+        .cart-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+        }
+        
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .cart-title {
+            font-size: 1.8rem;
+            color: var(--dark-color);
+        }
+        
+        .cart-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .remaining-points {
+            background: var(--gradient);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .cart-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .cart-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .clear-btn {
+            background: #ffcccc;
+            color: #d63031;
+        }
+        
+        .export-btn {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .confirm-btn {
+            background: #4CAF50;
+            color: white;
+            font-size: 1.1rem;
+            padding: 12px 25px;
+        }
+        
+        .cart-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .cart-items {
+            min-height: 100px;
+            border: 2px dashed #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .cart-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .cart-item-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .cart-item-remove {
+            background: #ffcccc;
+            color: #d63031;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cart-item-remove:hover {
+            background: #ff9999;
+        }
+        
+        .cart-empty {
+            text-align: center;
+            color: #999;
+            font-size: 1.1rem;
+            padding: 30px;
+        }
+        
+        /* 成功消息样式 */
+        .success-message {
+            background: linear-gradient(to right, #4CAF50, #45a049);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .success-message.show {
+            display: block;
+        }
+        
+        .success-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--dark-color);
+        }
+        
+        .modal-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .modal-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .modal-cancel {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .modal-submit {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .categories {
+                grid-template-columns: 1fr;
+            }
+            
+            .cart-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .cart-info {
+                flex-direction: column;
+                align-items: flex-start;
+                width: 100%;
+            }
+            
+            .cart-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .cart-btn {
+                flex: 1;
+                text-align: center;
+            }
+        }
+        
+        /* 动画效果 */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .flash {
+            animation: flash 0.5s;
+        }
+        
+        @keyframes flash {
+            0% { background-color: white; }
+            50% { background-color: #fffbeb; }
+            100% { background-color: white; }
+        }
+        
+        /* 装饰元素 */
+        .decoration {
+            position: fixed;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        
+        .decoration-1 {
+            top: 10%;
+            left: 5%;
+            width: 200px;
+            height: 200px;
+            background: var(--primary-color);
+            border-radius: 50%;
+        }
+        
+        .decoration-2 {
+            bottom: 10%;
+            right: 5%;
+            width: 300px;
+            height: 300px;
+            background: var(--secondary-color);
+            border-radius: 50%;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9rem;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 装饰元素 -->
+    <div class="decoration decoration-1"></div>
+    <div class="decoration decoration-2"></div>
+    
+    <!-- 管理员验证模态框 -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <h3 class="modal-title">管理员身份验证</h3>
+            <p style="margin-bottom: 15px; color: #666;">请输入管理员姓名以导出所有兑换数据：</p>
+            <input type="text" class="modal-input" id="adminName" placeholder="请输入管理员姓名">
+            <div class="modal-actions">
+                <button class="modal-btn modal-cancel" id="cancelAdmin">取消</button>
+                <button class="modal-btn modal-submit" id="submitAdmin">确认</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 头部区域 -->
+    <header class="header">
+        <h1 class="title">年终疯狂绩</h1>
+        <p class="subtitle">积分查询与兑换系统 · 限时秒杀活动</p>
+    </header>
+    
+    <div class="container">
+        <!-- 选项卡 -->
+        <div class="tabs">
+            <div class="tab active" data-tab="query">栈绩查询</div>
+            <div class="tab" data-tab="exchange">商品兑换</div>
+        </div>
+        
+        <!-- 查询页面 -->
+        <div class="tab-content active" id="query">
+            <div class="search-section">
+                <h2 style="margin-bottom: 20px; color: var(--dark-color);">栈绩查询系统</h2>
+                <p style="margin-bottom: 25px; color: #666;">请输入您的姓名，查询您当前的栈绩积分</p>
+                
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchName" placeholder="请输入您的姓名（例如：张宇、徐丽君）">
+                    <button class="search-btn" id="searchBtn">查询栈绩</button>
+                </div>
+                
+                <div class="result-card" id="resultCard">
+                    <div class="score-label">您的当前栈绩积分</div>
+                    <div class="score-display" id="scoreDisplay">0</div>
+                    <p style="color: #666; margin-top: 20px;">
+                        恭喜！您已获得兑换资格，点击上方"商品兑换"选项卡开始兑换心仪商品！
+                    </p>
+                    <div style="margin-top: 25px; display: flex; justify-content: center; gap: 15px;">
+                        <button class="exchange-btn" id="goToExchange" style="padding: 12px 30px;">立即兑换</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cart-section">
+                <h3 style="margin-bottom: 15px; color: var(--dark-color);">数据说明</h3>
+                <p style="color: #666; line-height: 1.6;">
+                    本系统数据来源于公司"栈绩明细.xlsx"文件，包含所有栈绩大于0的员工数据。<br>
+                    积分可用于兑换"年终积分兑换方案-定.xlsx"中的各类实物、礼品卡及公司产品。<br>
+                    兑换规则：每个商品库存有限，先到先得；兑换后积分相应扣除，积分不足时无法兑换。
+                </p>
+            </div>
+        </div>
+        
+        <!-- 兑换页面 -->
+        <div class="tab-content" id="exchange">
+            <div class="cart-section">
+                <div class="cart-header">
+                    <h2 class="cart-title">我的兑换清单</h2>
+                    <div class="cart-info">
+                        <div class="remaining-points">
+                            剩余积分: <span id="remainingPoints">0</span>
+                        </div>
+                        <div class="cart-actions">
+                            <button class="cart-btn clear-btn" id="clearCart">清空清单</button>
+                            <button class="cart-btn export-btn" id="exportData">导出数据</button>
+                            <button class="cart-btn confirm-btn" id="confirmExchange">确认兑换</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="cart-items" id="cartItems">
+                    <div class="cart-empty" id="cartEmpty">
+                        <i class="fas fa-shopping-cart" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+                        您的兑换清单为空<br>
+                        <small>请在下方的商品列表中选择要兑换的商品</small>
+                    </div>
+                </div>
+                
+                <!-- 兑换成功消息 -->
+                <div class="success-message" id="successMessage">
+                    <i class="fas fa-check-circle success-icon"></i>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 10px;">恭喜兑换成功！</h3>
+                    <p style="font-size: 1.1rem; opacity: 0.9;">您的兑换请求已提交，敬请期待循小证的滴滴消息吧！</p>
+                </div>
+            </div>
+            
+            <div id="categoriesContainer" class="categories">
+                <!-- 商品分类将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>© 2023 年终疯狂绩积分兑换系统 | 数据来源：栈绩明细.xlsx & 年终积分兑换方案-定.xlsx</p>
+    </div>
+
+    <script>
+        // 栈绩数据（从附件导入所有栈绩大于0的员工数据）
+        const employeeData = [
+            {"姓名": "张宇", "栈绩": 100},
+            {"姓名": "徐丽君", "栈绩": 300},
+            {"姓名": "蔡丹歆", "栈绩": 100},
+            {"姓名": "谢佩仪", "栈绩": 100},
+            {"姓名": "邓月养", "栈绩": 85},
+            {"姓名": "黄颖怡", "栈绩": 5},
+            {"姓名": "张志能", "栈绩": 50},
+            {"姓名": "刘小茜", "栈绩": 300},
+            {"姓名": "田柬昕", "栈绩": 150},
+            {"姓名": "钟碧銮", "栈绩": 110},
+            {"姓名": "林卓航", "栈绩": 50},
+            {"姓名": "张燕倩", "栈绩": 150},
+            {"姓名": "朱晓华", "栈绩": 400},
+            {"姓名": "李燕", "栈绩": 5},
+            {"姓名": "冯颖姗", "栈绩": 220},
+            {"姓名": "黄锐", "栈绩": 140},
+            {"姓名": "赵影", "栈绩": 150},
+            {"姓名": "吴雪玲", "栈绩": 100},
+            {"姓名": "谢冰芸", "栈绩": 30},
+            {"姓名": "蒋向平", "栈绩": 300},
+            {"姓名": "朱燕珍", "栈绩": 60},
+            {"姓名": "黄喜纯", "栈绩": 110},
+            {"姓名": "苏可珍", "栈绩": 750},
+            {"姓名": "杨丽丹", "栈绩": 30},
+            {"姓名": "林敏思", "栈绩": 30},
+            {"姓名": "黄勇盛", "栈绩": 80},
+            {"姓名": "王帅", "栈绩": 140},
+            {"姓名": "胡安阳", "栈绩": 50},
+            {"姓名": "谭瑶", "栈绩": 302},
+            {"姓名": "邓凯琳", "栈绩": 10},
+            {"姓名": "罗泳", "栈绩": 400},
+            {"姓名": "黄菲", "栈绩": 50},
+            {"姓名": "冼嘉丽", "栈绩": 50},
+            {"姓名": "李智豪", "栈绩": 120},
+            {"姓名": "杨丽萍", "栈绩": 50},
+            {"姓名": "梁春萍", "栈绩": 150},
+            {"姓名": "宿胜男", "栈绩": 50},
+            {"姓名": "陈柔纯", "栈绩": 330},
+            {"姓名": "周子杰", "栈绩": 80},
+            {"姓名": "郑雯燕", "栈绩": 100},
+            {"姓名": "涂师师", "栈绩": 2},
+            {"姓名": "张迪", "栈绩": 130},
+            {"姓名": "肖卓炜", "栈绩": 150},
+            {"姓名": "段文", "栈绩": 70},
+            {"姓名": "陈结城", "栈绩": 65},
+            {"姓名": "刘晓丹", "栈绩": 20},
+            {"姓名": "郑如冰", "栈绩": 385},
+            {"姓名": "岑绮彬", "栈绩": 50},
+            {"姓名": "李雪凤", "栈绩": 300},
+            {"姓名": "陈聪荣", "栈绩": 50},
+            {"姓名": "江铭薇", "栈绩": 230},
+            {"姓名": "刘梦琳", "栈绩": 120},
+            {"姓名": "许学乾", "栈绩": 0},
+            {"姓名": "邓燕雅", "栈绩": 0},
+            {"姓名": "韦心怡", "栈绩": 50},
+            {"姓名": "黄福淼", "栈绩": 100},
+            {"姓名": "梁结桦", "栈绩": 600},
+            {"姓名": "黄达荣", "栈绩": 450},
+            {"姓名": "张文康", "栈绩": 0},
+            {"姓名": "杨静", "栈绩": 10},
+            {"姓名": "周琼娜", "栈绩": 0},
+            {"姓名": "谭宏恩", "栈绩": 10},
+            {"姓名": "凡庆", "栈绩": 70},
+            {"姓名": "李楚基", "栈绩": 0},
+            {"姓名": "杨敏和", "栈绩": 130},
+            {"姓名": "李紫燕", "栈绩": 0},
+            {"姓名": "蔡东朝", "栈绩": 50},
+            {"姓名": "梁健深", "栈绩": 0},
+            {"姓名": "韦啟梅", "栈绩": 0},
+            {"姓名": "吴颖辉", "栈绩": 0},
+            {"姓名": "林晓燕", "栈绩": 0},
+            {"姓名": "许捷频", "栈绩": 0},
+            {"姓名": "高晶", "栈绩": 0},
+            {"姓名": "李海铃", "栈绩": 0},
+            {"姓名": "梁定", "栈绩": 0},
+            {"姓名": "吴美纯", "栈绩": 5},
+            {"姓名": "邓上观", "栈绩": 0},
+            {"姓名": "陈睿", "栈绩": 0},
+            {"姓名": "邢媛媛", "栈绩": 0},
+            {"姓名": "阮颖昕", "栈绩": 80},
+            {"姓名": "王艳", "栈绩": 180},
+            {"姓名": "仝彤", "栈绩": 360},
+            {"姓名": "倪琪琪", "栈绩": 50},
+            {"姓名": "孙永强", "栈绩": 0},
+            {"姓名": "曾佳纯", "栈绩": 190},
+            {"姓名": "陈晓愉", "栈绩": 120},
+            {"姓名": "颜诗云", "栈绩": 0},
+            {"姓名": "叶青文", "栈绩": 0},
+            {"姓名": "苏艳婷", "栈绩": 80},
+            {"姓名": "殷志鹏", "栈绩": 150},
+            {"姓名": "张霞", "栈绩": 0},
+            {"姓名": "石晓祎", "栈绩": 154},
+            {"姓名": "黄慧钟", "栈绩": 150},
+            {"姓名": "梁彩霞", "栈绩": 304},
+            {"姓名": "赵文澄", "栈绩": 85},
+            {"姓名": "冯子欣", "栈绩": 280},
+            {"姓名": "王筱茜", "栈绩": 82},
+            {"姓名": "黄琳媚", "栈绩": 0},
+            {"姓名": "周信", "栈绩": 0},
+            {"姓名": "劳霭幸", "栈绩": 0},
+            {"姓名": "林泽敏", "栈绩": 480},
+            {"姓名": "麦玉舒", "栈绩": 0},
+            {"姓名": "何冰冰", "栈绩": 0},
+            {"姓名": "莫爱连", "栈绩": 0},
+            {"姓名": "李正普", "栈绩": 0},
+            {"姓名": "王晓红", "栈绩": 90},
+            {"姓名": "李焘惠", "栈绩": 80},
+            {"姓名": "梁莉", "栈绩": 82},
+            {"姓名": "陈炼", "栈绩": 0},
+            {"姓名": "梁绍彬", "栈绩": 60},
+            {"姓名": "魏婕", "栈绩": 150},
+            {"姓名": "何慧玲", "栈绩": 0},
+            {"姓名": "洪灿杰", "栈绩": 100},
+            {"姓名": "姚燕", "栈绩": 5},
+            {"姓名": "黄倩莹", "栈绩": 50},
+            {"姓名": "王尹秀", "栈绩": 4},
+            {"姓名": "李思洁", "栈绩": 20},
+            {"姓名": "李朝辉", "栈绩": 0},
+            {"姓名": "黎燕珊", "栈绩": 0},
+            {"姓名": "梁凤怡", "栈绩": 20},
+            {"姓名": "廖香腾", "栈绩": 60},
+            {"姓名": "周楚升", "栈绩": 0},
+            {"姓名": "冯德鸿", "栈绩": 0},
+            {"姓名": "陈泳琪", "栈绩": 729},
+            {"姓名": "黄凯", "栈绩": 0},
+            {"姓名": "罗雨朦", "栈绩": 0},
+            {"姓名": "刘付杰凯", "栈绩": 0},
+            {"姓名": "曾远志", "栈绩": 60},
+            {"姓名": "谢海云", "栈绩": 0},
+            {"姓名": "刘超智", "栈绩": 130},
+            {"姓名": "李秋梅", "栈绩": 0},
+            {"姓名": "李春风", "栈绩": 50},
+            {"姓名": "万邦先", "栈绩": 0},
+            {"姓名": "陈婉婷", "栈绩": 150},
+            {"姓名": "李瑞", "栈绩": 5},
+            {"姓名": "王靖云", "栈绩": 150},
+            {"姓名": "陈栩杰", "栈绩": 0},
+            {"姓名": "庞小慧", "栈绩": 0},
+            {"姓名": "黄俊浩", "栈绩": 0},
+            {"姓名": "杨健彬", "栈绩": 0},
+            {"姓名": "郑烁桦", "栈绩": 0},
+            {"姓名": "莫文振", "栈绩": 0},
+            {"姓名": "罗莹", "栈绩": 5},
+            {"姓名": "蔡俊城", "栈绩": 0},
+            {"姓名": "吴汨", "栈绩": 60},
+            {"姓名": "顾鑫", "栈绩": 0},
+            {"姓名": "孙冰莹", "栈绩": 0},
+            {"姓名": "梁健兰", "栈绩": 0},
+            {"姓名": "黄晓梅", "栈绩": 350},
+            {"姓名": "梁咏思", "栈绩": 30},
+            {"姓名": "潘尔逊", "栈绩": 145},
+            {"姓名": "林家铭", "栈绩": 120},
+            {"姓名": "钟金足", "栈绩": 0},
+            {"姓名": "王燕琼", "栈绩": 52},
+            {"姓名": "郑洪彬", "栈绩": 120},
+            {"姓名": "何嘉乐", "栈绩": 0},
+            {"姓名": "陈佳宁", "栈绩": 100},
+            {"姓名": "吴冬瑶", "栈绩": 0},
+            {"姓名": "詹洁亮", "栈绩": 0},
+            {"姓名": "兰宝运", "栈绩": 0},
+            {"姓名": "陈景地", "栈绩": 100},
+            {"姓名": "欧小菊", "栈绩": 60},
+            {"姓名": "陈颖欣", "栈绩": 100},
+            {"姓名": "伍亚姣", "栈绩": 0},
+            {"姓名": "陆燕青", "栈绩": 406},
+            {"姓名": "刘磊", "栈绩": 185},
+            {"姓名": "谢涛", "栈绩": 0},
+            {"姓名": "谭珊珊", "栈绩": 155},
+            {"姓名": "杨琴", "栈绩": 0},
+            {"姓名": "曾剑山", "栈绩": 0},
+            {"姓名": "李碧玉", "栈绩": 0},
+            {"姓名": "萧结蓝", "栈绩": 50},
+            {"姓名": "黄凤仪", "栈绩": 652},
+            {"姓名": "陈春丽", "栈绩": 0},
+            {"姓名": "刘怡齐", "栈绩": 150},
+            {"姓名": "陈嘉瑜", "栈绩": 10},
+            {"姓名": "韩嘉慧", "栈绩": 0},
+            {"姓名": "许楚萍", "栈绩": 0},
+            {"姓名": "姚旋业", "栈绩": 0},
+            {"姓名": "陈杰涛", "栈绩": 30},
+            {"姓名": "邓淑燕", "栈绩": 150},
+            {"姓名": "吴湛诗", "栈绩": 55},
+            {"姓名": "陈虎", "栈绩": 0},
+            {"姓名": "唐熙峰", "栈绩": 0},
+            {"姓名": "陈晓丹", "栈绩": 0},
+            {"姓名": "吴永斌", "栈绩": 0},
+            {"姓名": "刘英杰", "栈绩": 0},
+            {"姓名": "陈浩丰", "栈绩": 0},
+            {"姓名": "陈华诗", "栈绩": 0},
+            {"姓名": "黄静娴", "栈绩": 150},
+            {"姓名": "耿梦楠", "栈绩": 0},
+            {"姓名": "徐嘉琪", "栈绩": 0},
+            {"姓名": "邓金鑫", "栈绩": 0},
+            {"姓名": "卜诗慧", "栈绩": 0},
+            {"姓名": "张旭娇", "栈绩": 150},
+            {"姓名": "许伟楷", "栈绩": 0},
+            {"姓名": "胡华颖", "栈绩": 0},
+            {"姓名": "王亚男", "栈绩": 120},
+            {"姓名": "麦锡濠", "栈绩": 0},
+            {"姓名": "容淑俞", "栈绩": 0},
+            {"姓名": "徐玉婷", "栈绩": 0},
+            {"姓名": "黄明樱", "栈绩": 0},
+            {"姓名": "刘盛方", "栈绩": 0},
+            {"姓名": "林君如", "栈绩": 0},
+            {"姓名": "赵翠瑜", "栈绩": 205},
+            {"姓名": "陈丽君", "栈绩": 0},
+            {"姓名": "李远鸿", "栈绩": 0},
+            {"姓名": "何馨杰", "栈绩": 0},
+            {"姓名": "劳家辉", "栈绩": 0},
+            {"姓名": "曾钜康", "栈绩": 0},
+            {"姓名": "邱曼娜", "栈绩": 0},
+            {"姓名": "陈佳俊", "栈绩": 0},
+            {"姓名": "张敏怡", "栈绩": 0},
+            {"姓名": "翁怡然", "栈绩": 0},
+            {"姓名": "黄晓芳", "栈绩": 5},
+            {"姓名": "杨珊珊", "栈绩": 0},
+            {"姓名": "熊佳佳", "栈绩": 0},
+            {"姓名": "黄明亮", "栈绩": 120},
+            {"姓名": "杨晓兰", "栈绩": 0},
+            {"姓名": "张嘉锐", "栈绩": 0},
+            {"姓名": "王远沛", "栈绩": 0},
+            {"姓名": "陈作锦", "栈绩": 9},
+            {"姓名": "林禧桐", "栈绩": 5},
+            {"姓名": "陈光辉", "栈绩": 0},
+            {"姓名": "戴依宇", "栈绩": 0},
+            {"姓名": "郑静丽", "栈绩": 0},
+            {"姓名": "刘诗敏", "栈绩": 0},
+            {"姓名": "陈剑梅", "栈绩": 20},
+            {"姓名": "马晓帆", "栈绩": 0},
+            {"姓名": "戚红梅", "栈绩": 0},
+            {"姓名": "陈婷", "栈绩": 0},
+            {"姓名": "谢田文", "栈绩": 0},
+            {"姓名": "朱东灿", "栈绩": 0},
+            {"姓名": "庄黎莹", "栈绩": 0},
+            {"姓名": "杨洋", "栈绩": 0},
+            {"姓名": "麦梦静", "栈绩": 0},
+            {"姓名": "吴世斌", "栈绩": 0},
+            {"姓名": "余希莉", "栈绩": 5},
+            {"姓名": "赖建青", "栈绩": 0},
+            {"姓名": "李赞迎", "栈绩": 0},
+            {"姓名": "俸倬", "栈绩": 0},
+            {"姓名": "余沐锴", "栈绩": 0},
+            {"姓名": "刘兰婷", "栈绩": 0},
+            {"姓名": "区颖仪", "栈绩": 0},
+            {"姓名": "连燕霞", "栈绩": 0},
+            {"姓名": "熊雨诗", "栈绩": 0},
+            {"姓名": "周琼", "栈绩": 0},
+            {"姓名": "王玲", "栈绩": 80},
+            {"姓名": "王子宁", "栈绩": 0},
+            {"姓名": "李晓霞", "栈绩": 0},
+            {"姓名": "闫若谷", "栈绩": 5},
+            {"姓名": "叶晓洁", "栈绩": 0},
+            {"姓名": "潘淑君", "栈绩": 0},
+            {"姓名": "梁婉盈", "栈绩": 2},
+            {"姓名": "麦雪敏", "栈绩": 0},
+            {"姓名": "许贤萍", "栈绩": 0},
+            {"姓名": "谢婷婷", "栈绩": 2},
+            {"姓名": "殷远杰", "栈绩": 0},
+            {"姓名": "王虞婷", "栈绩": 0},
+            {"姓名": "戴晓芬", "栈绩": 0},
+            {"姓名": "刘洪泽", "栈绩": 0},
+            {"姓名": "叶海华", "栈绩": 0},
+            {"姓名": "陈家馨", "栈绩": 0},
+            {"姓名": "邓能智", "栈绩": 0},
+            {"姓名": "谭天荣", "栈绩": 145},
+            {"姓名": "吴锶婷", "栈绩": 0},
+            {"姓名": "赵子茵", "栈绩": 0},
+            {"姓名": "尹翠", "栈绩": 0},
+            {"姓名": "张小梅", "栈绩": 2},
+            {"姓名": "孙明亮", "栈绩": 5},
+            {"姓名": "欧阳志焱", "栈绩": 5},
+            {"姓名": "丁芙蓉", "栈绩": 0},
+            {"姓名": "庞思恒", "栈绩": 0},
+            {"姓名": "邓海洋", "栈绩": 0},
+            {"姓名": "占佳敏", "栈绩": 0},
+            {"姓名": "凌静怡", "栈绩": 0},
+            {"姓名": "李泽锐", "栈绩": 0},
+            {"姓名": "贺喜", "栈绩": 2},
+            {"姓名": "龚杏", "栈绩": 0},
+            {"姓名": "程翰仪", "栈绩": 0},
+            {"姓名": "陈诗宇", "栈绩": 0},
+            {"姓名": "张铭珊", "栈绩": 0},
+            {"姓名": "孙雨欣", "栈绩": 5},
+            {"姓名": "邓美芳", "栈绩": 0},
+            {"姓名": "张爱琼", "栈绩": 5},
+            {"姓名": "伍文意", "栈绩": 0},
+            {"姓名": "吴甜甜", "栈绩": 5},
+            {"姓名": "王芳", "栈绩": 0},
+            {"姓名": "黄晓欣", "栈绩": 0},
+            {"姓名": "陈勇源", "栈绩": 0},
+            {"姓名": "陈婉真", "栈绩": 0},
+            {"姓名": "谢泽莹", "栈绩": 0},
+            {"姓名": "陈可妮", "栈绩": 0},
+            {"姓名": "陈婉婷", "栈绩": 150},
+            {"姓名": "陈洁玲", "栈绩": 0},
+            {"姓名": "曹婷婷", "栈绩": 0},
+            {"姓名": "关沐清", "栈绩": 0},
+            {"姓名": "钟卓莹", "栈绩": 0},
+            {"姓名": "廖继丰", "栈绩": 0},
+            {"姓名": "王艳婷", "栈绩": 0},
+            {"姓名": "张慧怡", "栈绩": 0},
+            {"姓名": "黄思嘉", "栈绩": 0},
+            {"姓名": "谭斐然", "栈绩": 0},
+            {"姓名": "林曼茹", "栈绩": 0},
+            {"姓名": "符秋奋", "栈绩": 0},
+            {"姓名": "崔裕琳", "栈绩": 0},
+            {"姓名": "叶家惠", "栈绩": 0},
+            {"姓名": "林泓余", "栈绩": 0},
+            {"姓名": "黄慧敏", "栈绩": 0},
+            {"姓名": "李德源", "栈绩": 0},
+            {"姓名": "黄欢菲", "栈绩": 0},
+            {"姓名": "陈粤", "栈绩": 0},
+            {"姓名": "孙权", "栈绩": 0},
+            {"姓名": "薛以倩", "栈绩": 0},
+            {"姓名": "张桂琳", "栈绩": 0},
+            {"姓名": "李丛武", "栈绩": 5},
+            {"姓名": "李美凤", "栈绩": 80},
+            {"姓名": "郑丽娟", "栈绩": 0},
+            {"姓名": "马焕昭", "栈绩": 100},
+            {"姓名": "邓恩景", "栈绩": 5},
+            {"姓名": "陈雪婷", "栈绩": 5},
+            {"姓名": "梁志添", "栈绩": 80},
+            {"姓名": "肖益平", "栈绩": 0},
+            {"姓名": "吴俊鹏", "栈绩": 0},
+            {"姓名": "成家民", "栈绩": 10},
+            {"姓名": "冯子娟", "栈绩": 0},
+            {"姓名": "王意霏", "栈绩": 0},
+            {"姓名": "姜进化", "栈绩": 0},
+            {"姓名": "胡畅", "栈绩": 0},
+            {"姓名": "黄烁", "栈绩": 0},
+            {"姓名": "吴凯敏", "栈绩": 0},
+            {"姓名": "潘柱强", "栈绩": 0},
+            {"姓名": "蔡嘉明", "栈绩": 0},
+            {"姓名": "王兴丽", "栈绩": 10},
+            {"姓名": "陆绮妮", "栈绩": 0},
+            {"姓名": "阮嫦彬", "栈绩": 0},
+            {"姓名": "冯翠银", "栈绩": 0},
+            {"姓名": "夏建军", "栈绩": 0},
+            {"姓名": "黄玲爱", "栈绩": 0},
+            {"姓名": "姚淦雄", "栈绩": 0},
+            {"姓名": "苏碧华", "栈绩": 0},
+            {"姓名": "王剑雷", "栈绩": -50},
+            {"姓名": "柯汉锋", "栈绩": 0},
+            {"姓名": "郭晓佳", "栈绩": 0},
+            {"姓名": "侯俊", "栈绩": 100},
+            {"姓名": "谭思华", "栈绩": 0},
+            {"姓名": "黄怀兴", "栈绩": 0},
+            {"姓名": "王广富", "栈绩": -50},
+            {"姓名": "郑婷仁", "栈绩": -50},
+            {"姓名": "苏华雄", "栈绩": 0},
+            {"姓名": "王怡", "栈绩": 0},
+            {"姓名": "林映丽", "栈绩": 0},
+            {"姓名": "李泽宇", "栈绩": -50},
+            {"姓名": "张贞贞", "栈绩": 0},
+            {"姓名": "李德贵", "栈绩": 0},
+            {"姓名": "周梓键", "栈绩": 5},
+            {"姓名": "谢港群", "栈绩": 0},
+            {"姓名": "谢明光", "栈绩": 0}
+        ];
+        
+        // 商品数据（从附件导入）
+        const productData = [
+            {
+                category: "入门狂欢",
+                range: "1-30（含）",
+                color: "#FF6B6B",
+                products: [
+                    { name: "花胶宝宝挂件", points: 30, quantity: 25, initialQuantity: 25 },
+                    { name: "环保手提袋", points: 30, quantity: 20, initialQuantity: 20 },
+                    { name: "挂件零钱包", points: 30, quantity: 15, initialQuantity: 15 }
+                ]
+            },
+            {
+                category: "主力疯抢",
+                range: "50-149（含）",
+                color: "#4ECDC4",
+                products: [
+                    { name: "趣玩靠枕", points: 50, quantity: 25, initialQuantity: 25 },
+                    { name: "马上有钱手机支架", points: 50, quantity: 20, initialQuantity: 20 },
+                    { name: "瑞幸咖啡-单次招牌咖啡优惠券*2", points: 50, quantity: 25, initialQuantity: 25 },
+                    { name: "泡泡玛特-出走的月亮坐坐系列", points: 100, quantity: 10, initialQuantity: 10 },
+                    { name: "小怪兽人体工学护腰靠垫", points: 100, quantity: 10, initialQuantity: 10 },
+                    { name: "麦当劳-黑金月卡", points: 100, quantity: 10, initialQuantity: 10 },
+                    { name: "50元京东卡", points: 100, quantity: 10, initialQuantity: 10 }
+                ]
+            },
+            {
+                category: "精英优选",
+                range: "150-299（含）",
+                color: "#FFD166",
+                products: [
+                    { name: "图益猫和老鼠联名拼图（千张）", points: 150, quantity: 12, initialQuantity: 12 },
+                    { name: "1kg 奶油草莓一箱", points: 150, quantity: 10, initialQuantity: 10 },
+                    { name: "喜茶-喜卡礼品卡（60元）", points: 150, quantity: 12, initialQuantity: 12 },
+                    { name: "疯狂动物城咖啡联名杯", points: 200, quantity: 3, initialQuantity: 3 },
+                    { name: "2.5kg 单J车厘子一盒", points: 200, quantity: 3, initialQuantity: 3 }
+                ]
+            },
+            {
+                category: "尊享异彩",
+                range: "300-599（含）",
+                color: "#9D65C9",
+                products: [
+                    { name: "100元京东卡", points: 300, quantity: 5, initialQuantity: 5 },
+                    { name: "天猫精灵Q糖系列智能音响", points: 300, quantity: 5, initialQuantity: 5 },
+                    { name: "乾坤花胶鸡", points: 300, quantity: 5, initialQuantity: 5 },
+                    { name: "WPS 超级大会员-年卡", points: 400, quantity: 6, initialQuantity: 6 },
+                    { name: "1.5 kg鲍汁佛跳墙（新鲜日期）", points: 400, quantity: 4, initialQuantity: 4 }
+                ]
+            },
+            {
+                category: "主宰全场",
+                range: "600-800（含）",
+                color: "#118AB2",
+                products: [
+                    { name: "Lee 运动背包", points: 600, quantity: 1, initialQuantity: 1 },
+                    { name: "爱奇艺vip会员白金15月年卡", points: 600, quantity: 1, initialQuantity: 1 },
+                    { name: "亚朵星球深度睡眠PRO 记忆枕", points: 700, quantity: 1, initialQuantity: 1 },
+                    { name: "JBL 蓝牙耳机", points: 700, quantity: 1, initialQuantity: 1 }
+                ]
+            }
+        ];
+        
+        // 应用状态
+        let currentUser = null;
+        let currentScore = 0;
+        let remainingScore = 0;
+        let cart = [];
+        let exchangeHistory = []; // 兑换历史记录
+        
+        // DOM元素
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchName = document.getElementById('searchName');
+        const resultCard = document.getElementById('resultCard');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const goToExchange = document.getElementById('goToExchange');
+        const categoriesContainer = document.getElementById('categoriesContainer');
+        const cartItems = document.getElementById('cartItems');
+        const cartEmpty = document.getElementById('cartEmpty');
+        const remainingPoints = document.getElementById('remainingPoints');
+        const clearCartBtn = document.getElementById('clearCart');
+        const exportBtn = document.getElementById('exportData');
+        const confirmBtn = document.getElementById('confirmExchange');
+        const successMessage = document.getElementById('successMessage');
+        const adminModal = document.getElementById('adminModal');
+        const adminNameInput = document.getElementById('adminName');
+        const cancelAdminBtn = document.getElementById('cancelAdmin');
+        const submitAdminBtn = document.getElementById('submitAdmin');
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化选项卡
+            initTabs();
+            
+            // 初始化查询功能
+            initQuery();
+            
+            // 初始化兑换页面
+            initExchange();
+            
+            // 初始化购物车
+            initCart();
+            
+            // 初始化管理员验证
+            initAdminVerification();
+            
+            // 生成商品分类
+            renderCategories();
+            
+            // 为演示目的，添加示例搜索
+            // 随机选择一个员工作为示例
+            const randomEmployee = employeeData.filter(emp => emp.栈绩 > 0)[Math.floor(Math.random() * employeeData.filter(emp => emp.栈绩 > 0).length)];
+            searchName.value = randomEmployee.姓名;
+            
+            // 自动搜索
+            setTimeout(() => {
+                performSearch();
+            }, 500);
+        });
+        
+        // 选项卡切换
+        function initTabs() {
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // 更新活动选项卡
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示对应内容
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === tabId) {
+                            content.classList.add('active');
+                        }
+                    });
+                    
+                    // 如果切换到兑换页面且没有用户数据，提示先查询
+                    if (tabId === 'exchange' && !currentUser) {
+                        alert('请先查询您的栈绩积分！');
+                        document.querySelector('[data-tab="query"]').click();
+                        searchName.focus();
+                    }
+                });
+            });
+        }
+        
+        // 初始化查询功能
+        function initQuery() {
+            searchBtn.addEventListener('click', performSearch);
+            searchName.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            goToExchange.addEventListener('click', function() {
+                if (currentUser) {
+                    document.querySelector('[data-tab="exchange"]').click();
+                }
+            });
+        }
+        
+        // 执行查询
+        function performSearch() {
+            const name = searchName.value.trim();
+            
+            if (!name) {
+                alert('请输入您的姓名！');
+                searchName.focus();
+                return;
+            }
+            
+            // 在数据中查找用户
+            const employee = employeeData.find(emp => emp.姓名 === name);
+            
+            if (employee) {
+                currentUser = employee.姓名;
+                currentScore = employee.栈绩;
+                remainingScore = currentScore;
+                
+                // 显示结果
+                scoreDisplay.textContent = currentScore;
+                resultCard.classList.add('show');
+                
+                // 更新剩余积分显示
+                updateRemainingPoints();
+                
+                // 重置购物车
+                resetCart();
+                
+                // 重新渲染商品（更新按钮状态）
+                renderCategories();
+                
+                // 显示成功消息
+                showNotification(`欢迎 ${currentUser}！您有 ${currentScore} 积分可用于兑换。`);
+            } else {
+                alert('未找到该员工的栈绩记录，请确认姓名是否正确！');
+                searchName.focus();
+            }
+        }
+        
+        // 初始化兑换页面
+        function initExchange() {
+            // 兑换按钮事件委托
+            categoriesContainer.addEventListener('click', function(e) {
+                if (e.target.classList.contains('exchange-btn') && !e.target.disabled) {
+                    const productId = e.target.getAttribute('data-product-id');
+                    addToCart(productId);
+                }
+            });
+        }
+        
+        // 初始化购物车
+        function initCart() {
+            clearCartBtn.addEventListener('click', resetCart);
+            exportBtn.addEventListener('click', showAdminModal);
+            confirmBtn.addEventListener('click', confirmExchange);
+        }
+        
+        // 初始化管理员验证
+        function initAdminVerification() {
+            cancelAdminBtn.addEventListener('click', function() {
+                adminModal.classList.remove('show');
+                adminNameInput.value = '';
+            });
+            
+            submitAdminBtn.addEventListener('click', function() {
+                const adminName = adminNameInput.value.trim();
+                
+                if (adminName === '卜诗慧') {
+                    adminModal.classList.remove('show');
+                    adminNameInput.value = '';
+                    exportAllData();
+                } else {
+                    alert('管理员姓名错误，无权导出数据！');
+                    adminNameInput.focus();
+                }
+            });
+            
+            // 点击模态框外部关闭
+            adminModal.addEventListener('click', function(e) {
+                if (e.target === adminModal) {
+                    adminModal.classList.remove('show');
+                    adminNameInput.value = '';
+                }
+            });
+        }
+        
+        // 显示管理员验证模态框
+        function showAdminModal() {
+            adminModal.classList.add('show');
+            adminNameInput.focus();
+        }
+        
+        // 渲染商品分类
+        function renderCategories() {
+            categoriesContainer.innerHTML = '';
+            
+            productData.forEach((category, catIndex) => {
+                const categoryEl = document.createElement('div');
+                categoryEl.className = 'category';
+                categoryEl.style.borderTopColor = category.color;
+                
+                categoryEl.innerHTML = `
+                    <div class="category-header" style="background: ${category.color}">
+                        <h3 class="category-title">${category.category}</h3>
+                        <div class="category-range">积分范围：${category.range}</div>
+                    </div>
+                    <div class="category-content">
+                        <ul class="product-list">
+                            ${category.products.map((product, prodIndex) => {
+                                const productId = `${catIndex}-${prodIndex}`;
+                                const isInCart = cart.some(item => item.id === productId);
+                                const canAfford = remainingScore >= product.points;
+                                const isAvailable = product.quantity > 0;
+                                const isDisabled = !isAvailable || !canAfford || isInCart;
+                                
+                                return `
+                                    <li class="product-item">
+                                        <div class="product-info">
+                                            <div class="product-name">${product.name}</div>
+                                            <div class="product-details">
+                                                <span>所需积分：${product.points}</span>
+                                                <span>剩余数量：${product.quantity}</span>
+                                            </div>
+                                        </div>
+                                        <div class="product-actions">
+                                            <div class="product-points">${product.points} 积分</div>
+                                            <div class="product-quantity">${product.quantity} 件</div>
+                                            <button class="exchange-btn" 
+                                                    data-product-id="${productId}"
+                                                    ${isDisabled ? 'disabled' : ''}>
+                                                ${isInCart ? '已添加' : '兑换'}
+                                            </button>
+                                        </div>
+                                    </li>
+                                `;
+                            }).join('')}
+                        </ul>
+                    </div>
+                `;
+                
+                categoriesContainer.appendChild(categoryEl);
+            });
+        }
+        
+        // 添加到购物车
+        function addToCart(productId) {
+            const [catIndex, prodIndex] = productId.split('-').map(Number);
+            const category = productData[catIndex];
+            const product = category.products[prodIndex];
+            
+            // 检查积分是否足够
+            if (remainingScore < product.points) {
+                alert('积分不足，无法兑换此商品！');
+                return;
+            }
+            
+            // 检查库存
+            if (product.quantity <= 0) {
+                alert('该商品已售罄！');
+                return;
+            }
+            
+            // 添加到购物车
+            const cartItem = {
+                id: productId,
+                name: product.name,
+                category: category.category,
+                points: product.points,
+                quantity: 1
+            };
+            
+            cart.push(cartItem);
+            
+            // 更新商品库存
+            product.quantity--;
+            
+            // 更新剩余积分
+            remainingScore -= product.points;
+            
+            // 更新UI
+            updateRemainingPoints();
+            renderCart();
+            renderCategories();
+            
+            // 显示成功消息
+            showNotification(`已添加 ${product.name} 到兑换清单！`);
+        }
+        
+        // 从购物车移除
+        function removeFromCart(productId) {
+            const itemIndex = cart.findIndex(item => item.id === productId);
+            
+            if (itemIndex === -1) return;
+            
+            const item = cart[itemIndex];
+            
+            // 从购物车移除
+            cart.splice(itemIndex, 1);
+            
+            // 恢复商品库存
+            const [catIndex, prodIndex] = productId.split('-').map(Number);
+            const product = productData[catIndex].products[prodIndex];
+            product.quantity++;
+            
+            // 恢复积分
+            remainingScore += item.points;
+            
+            // 更新UI
+            updateRemainingPoints();
+            renderCart();
+            renderCategories();
+            
+            // 显示消息
+            showNotification(`已从清单中移除 ${item.name}`);
+        }
+        
+        // 更新剩余积分显示
+        function updateRemainingPoints() {
+            remainingPoints.textContent = remainingScore;
+            
+            // 如果积分不足，添加警告样式
+            if (remainingScore <= 0) {
+                remainingPoints.parentElement.style.background = 'linear-gradient(135deg, #FF9999 0%, #FF6B6B 100%)';
+            } else if (remainingScore < 100) {
+                remainingPoints.parentElement.style.background = 'linear-gradient(135deg, #FFD166 0%, #FFB347 100%)';
+            } else {
+                remainingPoints.parentElement.style.background = 'var(--gradient)';
+            }
+        }
+        
+        // 渲染购物车
+        function renderCart() {
+            // 清空购物车显示
+            cartItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartEmpty.style.display = 'block';
+                cartItems.appendChild(cartEmpty);
+                confirmBtn.disabled = true;
+                confirmBtn.style.opacity = '0.5';
+                confirmBtn.style.cursor = 'not-allowed';
+            } else {
+                cartEmpty.style.display = 'none';
+                confirmBtn.disabled = false;
+                confirmBtn.style.opacity = '1';
+                confirmBtn.style.cursor = 'pointer';
+                
+                // 添加购物车项目
+                cart.forEach(item => {
+                    const cartItemEl = document.createElement('div');
+                    cartItemEl.className = 'cart-item';
+                    cartItemEl.innerHTML = `
+                        <div class="cart-item-info">
+                            <button class="cart-item-remove" data-product-id="${item.id}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <span>${item.name}</span>
+                            <small style="color: #777;">(${item.category})</small>
+                        </div>
+                        <div>${item.points} 积分</div>
+                    `;
+                    
+                    // 添加移除事件
+                    cartItemEl.querySelector('.cart-item-remove').addEventListener('click', function() {
+                        removeFromCart(item.id);
+                    });
+                    
+                    cartItems.appendChild(cartItemEl);
+                });
+                
+                // 添加总计
+                const totalPoints = cart.reduce((sum, item) => sum + item.points, 0);
+                const totalEl = document.createElement('div');
+                totalEl.className = 'cart-item';
+                totalEl.style.fontWeight = 'bold';
+                totalEl.style.background = '#f0f7ff';
+                totalEl.innerHTML = `
+                    <div>总计 (${cart.length} 件商品)</div>
+                    <div>${totalPoints} 积分</div>
+                `;
+                cartItems.appendChild(totalEl);
+            }
+        }
+        
+        // 重置购物车
+        function resetCart() {
+            // 恢复所有商品库存
+            productData.forEach(category => {
+                category.products.forEach(product => {
+                    product.quantity = product.initialQuantity;
+                });
+            });
+            
+            // 重置购物车和积分
+            cart = [];
+            remainingScore = currentScore;
+            
+            // 隐藏成功消息
+            successMessage.classList.remove('show');
+            
+            // 更新UI
+            updateRemainingPoints();
+            renderCart();
+            renderCategories();
+            
+            // 显示消息
+            showNotification('兑换清单已清空！');
+        }
+        
+        // 确认兑换
+        function confirmExchange() {
+            if (cart.length === 0) {
+                alert('兑换清单为空，无法确认兑换！');
+                return;
+            }
+            
+            // 记录兑换历史
+            const exchangeRecord = {
+                user: currentUser,
+                items: [...cart],
+                totalPoints: cart.reduce((sum, item) => sum + item.points, 0),
+                date: new Date().toISOString(),
+                remainingPoints: remainingScore
+            };
+            
+            exchangeHistory.push(exchangeRecord);
+            
+            // 显示成功消息
+            successMessage.classList.add('show');
+            
+            // 清空购物车，但不重置库存（因为已经兑换成功）
+            cart = [];
+            renderCart();
+            
+            // 更新UI
+            updateRemainingPoints();
+            renderCategories();
+            
+            // 显示通知
+            showNotification('兑换成功！您的兑换记录已保存。');
+            
+            // 3秒后自动滚动到顶部
+            setTimeout(() => {
+                successMessage.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+        
+        // 导出所有数据（管理员功能）
+        function exportAllData() {
+            // 创建CSV内容
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+            
+            // 添加标题行
+            csvContent += "兑换时间,员工姓名,兑换商品,所属等级,所需积分,剩余积分\n";
+            
+            // 添加所有兑换历史数据
+            exchangeHistory.forEach(record => {
+                const date = new Date(record.date);
+                const dateStr = `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                
+                record.items.forEach(item => {
+                    csvContent += `${dateStr},${record.user},${item.name},${item.category},${item.points},${record.remainingPoints}\n`;
+                });
+            });
+            
+            // 如果没有兑换历史，添加提示
+            if (exchangeHistory.length === 0) {
+                csvContent += "暂无兑换记录\n";
+            }
+            
+            // 创建下载链接
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `年终积分兑换_全部记录_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            
+            // 触发下载
+            link.click();
+            document.body.removeChild(link);
+            
+            // 显示消息
+            showNotification('所有兑换数据已导出！');
+        }
+        
+        // 显示通知
+        function showNotification(message) {
+            // 移除现有通知
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // 创建新通知
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: var(--primary-color);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+                font-weight: 600;
+                animation: fadeIn 0.3s, fadeOut 0.3s 2.7s;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // 3秒后移除通知
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+            
+            // 添加CSS动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeOut {
+                    from { opacity: 1; transform: translateX(0); }
+                    to { opacity: 0; transform: translateX(100px); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+    </script>
+</body>
+</html>
